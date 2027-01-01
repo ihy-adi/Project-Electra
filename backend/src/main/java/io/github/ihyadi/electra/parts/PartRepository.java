@@ -1,5 +1,6 @@
 package io.github.ihyadi.electra.parts;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -97,6 +98,18 @@ class PartRepository {
 				LIMIT :max""")
 			.param("text", text)
 			.param("max", MAX_PARTS)
+			.query(Part.class)
+			.list();
+	}
+
+	List<Part> findPartsNamed(Collection<String> names) {
+		if (names.isEmpty()) {
+			return List.of();
+		}
+		return jdbc.sql("""
+				SELECT id, name, category, description, family_id FROM part_types
+				WHERE lower(name) IN (:names)""")
+			.param("names", names)
 			.query(Part.class)
 			.list();
 	}

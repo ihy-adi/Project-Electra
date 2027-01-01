@@ -1,6 +1,6 @@
 package io.github.ihyadi.electra.ai;
 
-/** Pinecone or Claude did not answer, or the answer could not be used. */
+/** Pinecone or Gemini did not answer, or the answer could not be used. */
 class AiFailedException extends RuntimeException {
 
 	AiFailedException(String message) {

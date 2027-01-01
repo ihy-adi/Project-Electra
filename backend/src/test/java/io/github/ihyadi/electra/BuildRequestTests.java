@@ -44,7 +44,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Real embeddings and database, with stand-ins for Pinecone and Claude, so the tests need no keys and cost nothing.
+ * Real embeddings and database, with stand-ins for Pinecone and Gemini, so the tests need no keys and cost nothing.
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(properties = "electra.ai.enabled=true")

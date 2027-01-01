@@ -7,7 +7,7 @@ Setup, from this folder:
 Use:
     .venv/bin/python project_search.py "something to stop my plants dying"
 
-It needs PINECONE_API_KEY in the project's .env file. It does not ask Claude, so it costs nothing.
+It needs PINECONE_API_KEY in the project's .env file. It does not ask Gemini, so it costs nothing.
 """
 
 import os

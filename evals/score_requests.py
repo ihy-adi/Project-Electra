@@ -4,7 +4,7 @@ Use:
     .venv/bin/python score_requests.py
 
 A request passes when the closest project is one of the expected ones. One with no expected project passes when
-nothing is close enough. This tests the search only, not Claude's answer. Ends with an error below PASS_MARK.
+nothing is close enough. This tests the search only, not Gemini's answer. Ends with an error below PASS_MARK.
 """
 
 import json
@@ -28,7 +28,7 @@ def main() -> None:
         best = f"{found[0][0]} ({found[0][1]:.3f})" if found else "nothing close enough"
         print(f"{'pass' if ok else 'FAIL'}  {wish}  ->  {best}")
         if not ok and expected:
-            print(f"      wanted {' or '.join(expected)}; sent to Claude: {[title for title, _ in found]}")
+            print(f"      wanted {' or '.join(expected)}; sent to Gemini: {[title for title, _ in found]}")
 
     total = sum(bool(request["expected"]) for request in requests)
     nothing = len(requests) - total

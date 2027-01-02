@@ -22,6 +22,7 @@ import dev.langchain4j.store.embedding.EmbeddingStore;
 
 import io.github.ihyadi.electra.ai.BuildSuggestion.SuggestedPart;
 import io.github.ihyadi.electra.ai.BuildSuggestion.UsedProject;
+import io.github.ihyadi.electra.parts.MyPartService;
 import io.github.ihyadi.electra.parts.Part;
 import io.github.ihyadi.electra.parts.PartService;
 import io.github.ihyadi.electra.projects.Project;
@@ -90,24 +91,28 @@ class BuildRequestService {
 
 	private final PartService parts;
 
+	private final MyPartService myParts;
+
 	private final JsonMapper json;
 
 	BuildRequestService(EmbeddingModel embeddingModel, @Lazy EmbeddingStore<TextSegment> store,
-			@Lazy ChatModel chatModel, ProjectService projects, PartService parts, JsonMapper json) {
+			@Lazy ChatModel chatModel, ProjectService projects, PartService parts, MyPartService myParts,
+			JsonMapper json) {
 		this.embeddingModel = embeddingModel;
 		this.store = store;
 		this.chatModel = chatModel;
 		this.projects = projects;
 		this.parts = parts;
+		this.myParts = myParts;
 		this.json = json;
 	}
 
-	BuildSuggestion suggest(String wish) {
+	BuildSuggestion suggest(String wish, long userId) {
 		List<Project> similar = findSimilarProjects(wish);
 		if (similar.isEmpty()) {
 			return BuildSuggestion.nothingFound();
 		}
-		return check(askModel(wish, similar), similar);
+		return check(askModel(wish, similar), similar, myParts.quantities(userId));
 	}
 
 	/** Retrieval: the index gives ids, and PostgreSQL gives the real projects. */
@@ -157,7 +162,7 @@ class BuildRequestService {
 	}
 
 	/** Never trusts the answer: projects must be ones we sent, and parts are looked up in the catalogue. */
-	private BuildSuggestion check(ModelAnswer answer, List<Project> similar) {
+	private BuildSuggestion check(ModelAnswer answer, List<Project> similar, Map<Long, Integer> owned) {
 		if (answer.projectIds() == null || answer.parts() == null || answer.explanation() == null) {
 			throw new AiFailedException("The model's answer was incomplete");
 		}
@@ -175,8 +180,9 @@ class BuildRequestService {
 		Map<String, Part> known = parts.findByName(named.stream().map(ModelPart::name).toList());
 		List<SuggestedPart> checked = named.stream().map(part -> {
 			Part match = known.get(part.name().toLowerCase(Locale.ROOT));
-			return match == null ? new SuggestedPart(null, part.name(), part.quantity())
-					: new SuggestedPart(match.id(), match.name(), part.quantity());
+			return match == null ? new SuggestedPart(null, part.name(), part.quantity(), 0)
+					: new SuggestedPart(match.id(), match.name(), part.quantity(),
+							owned.getOrDefault(match.id(), 0));
 		}).toList();
 		return new BuildSuggestion(true, answer.explanation(), used, checked);
 	}

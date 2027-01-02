@@ -13,14 +13,17 @@ import org.springframework.stereotype.Repository;
 @Repository
 class ProjectRepository {
 
+	/** The built-in account's email. */
+	static final String ELECTRA = "starter-projects@electra.invalid";
+
 	/** One query for projects and parts together, instead of one more query for each project. */
 	private static final String STARTER_PROJECTS = """
 			SELECT p.id, p.title, p.description, t.id AS part_id, t.name AS part_name, n.quantity
 			FROM projects p
-			JOIN users u ON u.id = p.owner_id AND u.email = 'starter-projects@electra.invalid'
+			JOIN users u ON u.id = p.owner_id AND u.email = '%s'
 			JOIN project_parts n ON n.project_id = p.id
 			JOIN part_types t ON t.id = n.part_type_id
-			""";
+			""".formatted(ELECTRA);
 
 	private final JdbcClient jdbc;
 

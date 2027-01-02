@@ -9,8 +9,11 @@ public record BuildSuggestion(boolean found, String explanation, List<UsedProjec
 	public record UsedProject(long id, String title, String description) {
 	}
 
-	/** {@code partId} is null when the model named a part that is not in our catalogue. */
-	public record SuggestedPart(Long partId, String name, int quantity) {
+	/**
+	 * {@code partId} is null when the model named a part that is not in our catalogue. {@code owned} is how many the
+	 * user has; it comes from the database, not from the model.
+	 */
+	public record SuggestedPart(Long partId, String name, int quantity, int owned) {
 	}
 
 	static BuildSuggestion nothingFound() {

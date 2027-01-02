@@ -1,12 +1,12 @@
-import type { Part } from './api'
+import type { PartLabel } from './api'
 import { QuantityCounter } from './QuantityCounter'
 
 type Props = {
-  part: Part
+  part: PartLabel
   /** Undefined when the part is not ticked. */
   quantity: number | undefined
   /** Called with 0 when the part is unticked. */
-  onChange: (part: Part, quantity: number) => void
+  onChange: (part: PartLabel, quantity: number) => void
 }
 
 export function PartRow({ part, quantity, onChange }: Props) {

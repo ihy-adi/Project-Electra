@@ -1,4 +1,10 @@
-import type { BuildSuggestion } from './api'
+import type { BuildSuggestion, SuggestedPart } from './api'
+
+function note(part: SuggestedPart): string {
+  if (part.partId === null) return 'Not in our catalogue'
+  if (part.owned >= part.quantity) return 'You have this'
+  return part.owned > 0 ? `You have ${part.owned}` : 'You do not have this yet'
+}
 
 export function Suggestion({ suggestion }: { suggestion: BuildSuggestion }) {
   return (
@@ -23,7 +29,7 @@ export function Suggestion({ suggestion }: { suggestion: BuildSuggestion }) {
           <li key={index} className="row">
             <span>
               <span className="part-name">{part.name}</span>
-              {part.partId === null && <span className="part-note">Not in our catalogue</span>}
+              <span className="part-note">{note(part)}</span>
             </span>
             <span className="amount">× {part.quantity}</span>
           </li>

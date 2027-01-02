@@ -1,24 +1,18 @@
-export type Part = {
-  id: number
-  name: string
-  category: string
-  description: string
-  familyId: number | null
-}
+import { getJson, sendJson } from '../http'
+
+/** Enough to show a part in a list. */
+export type PartLabel = { id: number; name: string; category?: string; description?: string }
+
+export type Part = Required<PartLabel> & { familyId: number | null }
 
 export type Family = { id: number; name: string; parts: Part[] }
 
 export type SearchResults = { families: Family[]; parts: Part[] }
 
-type SearchResponse = { families: { id: number; name: string }[]; parts: Part[] }
+/** A part with how many: owned by the user, or used in a project. */
+export type PartQuantity = { part: PartLabel; quantity: number }
 
-async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal })
-  if (!response.ok) {
-    throw new Error(`${url} answered ${response.status}`)
-  }
-  return response.json()
-}
+type SearchResponse = { families: { id: number; name: string }[]; parts: Part[] }
 
 /** Searches the catalogue and loads the choices of every matching family. */
 export async function searchParts(text: string, signal: AbortSignal): Promise<SearchResults> {
@@ -40,3 +34,14 @@ export async function searchParts(text: string, signal: AbortSignal): Promise<Se
   )
   return { families, parts }
 }
+
+export const loadMyParts = () => getJson<PartQuantity[]>('/api/my/parts')
+
+/** 0 removes the part. */
+export const saveMyPart = (partId: number, quantity: number) =>
+  quantity > 0
+    ? sendJson('PUT', `/api/my/parts/${partId}`, { quantity })
+    : sendJson('DELETE', `/api/my/parts/${partId}`)
+
+export const suggestPart = (name: string, note: string) =>
+  sendJson('POST', '/api/part-suggestions', { name, note })

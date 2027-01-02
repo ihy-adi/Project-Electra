@@ -7,6 +7,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,6 +27,10 @@ import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 
+import io.github.ihyadi.electra.auth.AccountUser;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -71,6 +77,18 @@ class BuildRequestTests {
 	@Autowired
 	private JsonMapper json;
 
+	private AccountUser adi;
+
+	@BeforeEach
+	void addAccount() {
+		adi = TestAccounts.user(jdbc, "Adi");
+	}
+
+	@AfterEach
+	void removeAccount() {
+		jdbc.update("DELETE FROM users WHERE id = ?", adi.getId());
+	}
+
 	static EmbeddingStore<TextSegment> projectStore() {
 		return new InMemoryEmbeddingStore<>();
 	}
@@ -105,6 +123,17 @@ class BuildRequestTests {
 			.andExpect(jsonPath("$.parts[0].partId").isNumber())
 			.andExpect(jsonPath("$.parts[1].name").value("Flux capacitor"))
 			.andExpect(jsonPath("$.parts[1].partId").isEmpty());
+	}
+
+	@Test
+	void saysHowManyOfEachPartTheUserHas() throws Exception {
+		jdbc.update("INSERT INTO user_parts SELECT ?, id, 3 FROM part_types WHERE name = 'AA battery'", adi.getId());
+		modelAnswers("""
+				{"projectIds": [%d], "explanation": "It waters your plants for you.",
+				 "parts": [{"name": "AA battery", "quantity": 4}, {"name": "Arduino Uno", "quantity": 1}]}"""
+			.formatted(projectId("Automatic plant watering system")));
+
+		ask(PLANT_WISH).andExpect(jsonPath("$.parts[*].owned", contains(3, 0)));
 	}
 
 	@Test
@@ -164,7 +193,9 @@ class BuildRequestTests {
 	}
 
 	private ResultActions ask(String wish) throws Exception {
-		return mvc.perform(post("/api/ai/build-requests").contentType(MediaType.APPLICATION_JSON)
+		return mvc.perform(post("/api/ai/build-requests").with(user(adi))
+			.with(csrf())
+			.contentType(MediaType.APPLICATION_JSON)
 			.content(json.writeValueAsString(java.util.Map.of("wish", wish))));
 	}
 

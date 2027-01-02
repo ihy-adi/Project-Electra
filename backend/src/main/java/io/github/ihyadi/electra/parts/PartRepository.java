@@ -1,5 +1,6 @@
 package io.github.ihyadi.electra.parts;
 
+import java.sql.Types;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -7,7 +8,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Reads the catalogue. Search text must already be in lower case. */
+/** The catalogue. Search text must already be in lower case. */
 @Repository
 class PartRepository {
 
@@ -128,6 +129,56 @@ class PartRepository {
 			.param("familyId", familyId)
 			.query(Part.class)
 			.list();
+	}
+
+	boolean exists(long id) {
+		return jdbc.sql("SELECT EXISTS (SELECT 1 FROM part_types WHERE id = :id)")
+			.param("id", id)
+			.query(Boolean.class)
+			.single();
+	}
+
+	/** The name of the part that is already known by this exact name, ignoring case. */
+	Optional<String> findNameOrAlias(String name) {
+		return jdbc.sql("""
+				SELECT t.name FROM part_types t
+				WHERE lower(t.name) = lower(:name)
+					OR EXISTS (SELECT 1 FROM part_aliases a WHERE a.part_type_id = t.id AND lower(a.alias) = lower(:name))
+				ORDER BY t.id LIMIT 1""")
+			.param("name", name)
+			.query(String.class)
+			.optional();
+	}
+
+	List<String> findCategories() {
+		return jdbc.sql("SELECT DISTINCT category FROM part_types ORDER BY category").query(String.class).list();
+	}
+
+	List<PartFamily> findFamilies() {
+		return jdbc.sql("SELECT id, name FROM part_families ORDER BY lower(name)").query(PartFamily.class).list();
+	}
+
+	/** Returns the new id, or nothing when the name is taken. */
+	Optional<Long> addPart(String name, String category, String description, Long familyId) {
+		return jdbc.sql("""
+				INSERT INTO part_types (name, category, description, family_id)
+				VALUES (:name, :category, :description, :familyId)
+				ON CONFLICT (lower(name)) DO NOTHING RETURNING id""")
+			.param("name", name)
+			.param("category", category)
+			.param("description", description)
+			.param("familyId", familyId, Types.BIGINT)
+			.query(Long.class)
+			.optional();
+	}
+
+	void addAlias(long partId, String alias) {
+		jdbc.sql("""
+				INSERT INTO part_aliases (part_type_id, alias) VALUES (:partId, :alias)
+				ON CONFLICT (part_type_id, lower(alias)) DO NOTHING""")
+			.param("partId", partId)
+			.param("alias", alias)
+			.update();
 	}
 
 	/** Makes % and _ count as ordinary characters instead of wildcards. */

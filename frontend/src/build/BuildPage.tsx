@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { AiSwitchedOffError, askWhatToBuild, type BuildSuggestion } from './api'
+import { HttpError } from '../http'
+import { askWhatToBuild, type BuildSuggestion } from './api'
 import { Suggestion } from './Suggestion'
 
 // The backend refuses anything shorter or longer.
@@ -24,7 +25,7 @@ export function BuildPage() {
       setAnswer({ status: 'done', suggestion: await askWhatToBuild(wish.trim()) })
     } catch (error) {
       const message =
-        error instanceof AiSwitchedOffError
+        error instanceof HttpError && error.status === 503
           ? 'AI suggestions are switched off.'
           : 'Suggestions are not working right now. Please try again later.'
       setAnswer({ status: 'failed', message })
@@ -35,7 +36,7 @@ export function BuildPage() {
     <main>
       <h1>What do you want to build?</h1>
       <form onSubmit={submit}>
-        <label className="wish">
+        <label className="field">
           <span>Describe it in your own words</span>
           <textarea
             rows={3}

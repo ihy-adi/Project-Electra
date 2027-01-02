@@ -6,6 +6,7 @@
   --muted: light-dark(#59675f, #9caba2);
   --border: light-dark(#d9e0db, #323c36);
   --accent: light-dark(#0b6b4b, #4fcf9d);
+  --danger: light-dark(#b3261e, #ff9c94);
   --accent-soft: light-dark(#e9f5ef, #1a3029);
 
   font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -21,7 +22,13 @@ body {
   margin: 0;
 }
 
+a {
+  color: var(--accent);
+}
+
 input,
+textarea,
+select,
 button {
   font: inherit;
   color: inherit;

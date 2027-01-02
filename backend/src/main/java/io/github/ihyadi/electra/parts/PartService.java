@@ -1,8 +1,12 @@
 package io.github.ihyadi.electra.parts;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -31,6 +35,14 @@ public class PartService {
 		String joined = text.replaceAll("[ -]", "");
 		List<Part> parts = joined.length() < MIN_LETTERS ? List.of() : repository.findPartsIgnoringSpacing(joined);
 		return new PartSearchResult(List.of(), parts.isEmpty() ? repository.findPartsSpelledLike(text) : parts);
+	}
+
+	/** Finds parts by their exact names, ignoring case. The keys are the names in lower case. */
+	public Map<String, Part> findByName(Collection<String> names) {
+		List<String> lowerCase = names.stream().map(name -> name.toLowerCase(Locale.ROOT)).distinct().toList();
+		return repository.findPartsNamed(lowerCase)
+			.stream()
+			.collect(Collectors.toMap(part -> part.name().toLowerCase(Locale.ROOT), Function.identity()));
 	}
 
 	public Optional<PartFamilyDetails> findFamily(long id) {

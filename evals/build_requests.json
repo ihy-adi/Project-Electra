@@ -1,0 +1,13 @@
+[
+  {"wish": "I keep forgetting to water my basil", "expected": ["Thirsty plant alarm", "Automatic plant watering system"]},
+  {"wish": "I always scrape my bumper when I pull into the garage", "expected": ["Parking distance helper"]},
+  {"wish": "my brother sneaks into my bedroom when I am out", "expected": ["Motion alarm", "Motion activated security camera"]},
+  {"wish": "open my front door with a card instead of a key", "expected": ["RFID door lock"]},
+  {"wish": "make my living room feel like a disco", "expected": ["Music reactive lights"]},
+  {"wish": "measure flour for baking", "expected": ["Kitchen scale"]},
+  {"wish": "see how far I walk every day", "expected": ["Step counter"]},
+  {"wish": "a vehicle that does not bump into things", "expected": ["Obstacle avoiding robot car"]},
+  {"wish": "something for my daughter to play songs on", "expected": ["Mini piano"]},
+  {"wish": "how hot is it in the baby's room", "expected": ["Room thermometer", "Check the room temperature from your phone"]},
+  {"wish": "a nuclear submarine", "expected": []}
+]

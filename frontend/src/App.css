@@ -1,14 +1,43 @@
 header,
 main {
-  max-width: 640px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 0 16px;
 }
 
 header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
   padding-top: 20px;
+}
+
+header > span {
   font-weight: 700;
   color: var(--accent);
+}
+
+header > button {
+  margin-left: auto;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+nav a {
+  padding: 4px 0;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+nav a[aria-current] {
+  color: var(--text);
+  border-color: var(--accent);
 }
 
 main {
@@ -40,13 +69,18 @@ ul {
   overflow: hidden;
 }
 
-.search span {
+.search span,
+.field span {
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
 }
 
-.search input {
+.search input,
+.field input,
+.field select,
+.field textarea {
+  display: block;
   width: 100%;
   padding: 12px 14px;
   font-size: 1.125rem;
@@ -146,4 +180,197 @@ ul {
 
 .yours {
   margin-top: 40px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.narrow {
+  max-width: 420px;
+}
+
+.primary,
+.secondary {
+  display: inline-block;
+  padding: 10px 18px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.primary {
+  color: var(--surface);
+  background: var(--accent);
+}
+
+.secondary {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The file input is there for the keyboard, but the label around it is what people see. */
+.secondary input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.secondary:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.link {
+  padding: 4px 0;
+  color: var(--muted);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.problem {
+  color: var(--danger);
+}
+
+.problem:empty {
+  display: none;
+}
+
+.actions,
+.share,
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.title-row {
+  justify-content: space-between;
+  margin-top: 32px;
+}
+
+.title-row h1 {
+  margin: 0;
+}
+
+.share input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.suggest {
+  margin-top: 12px;
+}
+
+.chosen {
+  margin-bottom: 24px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  display: block;
+  padding: 14px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+a.card:hover {
+  border-color: var(--accent);
+}
+
+.card > img {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.tag,
+.missing {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.photos figure {
+  margin: 0;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }
